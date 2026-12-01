@@ -1805,6 +1805,11 @@ function putScene(project, first, last, title, summary = "") {
 function sortScenes(project) {
 	project.scenes.sort((a, b) => pageIndex(project, a.firstPage) - pageIndex(project, b.firstPage));
 }
+/** The scene a page belongs to (the first one that covers it). */
+function sceneOf(project, pageId) {
+	const index = pageIndex(project, pageId);
+	return project.scenes.find((scene) => pageIndex(project, scene.firstPage) <= index && index <= pageIndex(project, scene.lastPage));
+}
 // src/domain/linelook.ts
 /** The built-in kinds whose lines look the same whoever says them (a type says so itself with `ownLook`). */
 var OWN_LOOK_KINDS = [
@@ -3985,7 +3990,8 @@ function instructionShot(project, panelId, dpi, takes) {
 		...bg.camera ? { camera: bg.camera } : {},
 		...one(panel.note) ? { memo: one(panel.note) } : {},
 		...dialogue.length ? { dialogue } : {},
-		...one(page.memo) ? { pageMemo: one(page.memo) } : {}
+		...one(page.memo) ? { pageMemo: one(page.memo) } : {},
+		...sceneIntent(project, page.id)
 	};
 	if (Object.keys(intent).length) shot.intent = intent;
 	const ruler = rulerOf(panel);
@@ -4010,6 +4016,10 @@ function instructionShot(project, panelId, dpi, takes) {
 			turnsDeg: fit.turnsDeg
 		} };
 	}
+	const balloons = page.lines.filter((line) => line.panel === panel.id && line.text.trim()).map((line) => ({ boxMm: balloonExtent(line).map(r3) }));
+	if (balloons.length) shot.balloons = balloons;
+	const rough = figures(page, panel).map((box) => box.map(r3));
+	if (rough.length) shot.rough = { groupsMm: rough };
 	if (bg.place?.trim()) shot.place = { asset: bg.place.trim() };
 	const objects = (bg.objects ?? []).map((object) => ({
 		id: object.id,
@@ -4030,6 +4040,16 @@ function instructionShot(project, panelId, dpi, takes) {
 	applyAnswers(shot, bg.answers);
 	shot.output = { take: String(nextTake(takes, panel.id)) };
 	return shot;
+}
+/** The scene the page is in (its title, when in the story, what happens), for the words of the request. */
+function sceneIntent(project, pageId) {
+	const scene = sceneOf(project, pageId);
+	if (!scene) return {};
+	const out = {};
+	if (one(scene.title)) out.title = one(scene.title);
+	if (one(scene.storyTime)) out.storyTime = one(scene.storyTime);
+	if (one(scene.summary)) out.summary = one(scene.summary);
+	return Object.keys(out).length ? { scene: out } : {};
 }
 /** 物の範囲 as name-studio keeps it: a box (its outline's bounds), four corners clockwise. */
 function boxShape(shape) {

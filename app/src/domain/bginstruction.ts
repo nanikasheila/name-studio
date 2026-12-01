@@ -22,6 +22,9 @@ import {
 import { cameraFit } from "./bgcamera";
 import { lookInstruction } from "./bglook";
 import { applyAnswers } from "./bgreview";
+import { figures } from "./autotail";
+import { balloonExtent } from "./balloon";
+import { sceneOf } from "./cast";
 import type { BackgroundRequest } from "./bgrequest";
 import { rulerOf } from "./bgruler";
 
@@ -71,6 +74,7 @@ export function instructionShot(
     ...(one(panel.note) ? { memo: one(panel.note) } : {}),
     ...(dialogue.length ? { dialogue } : {}),
     ...(one(page.memo) ? { pageMemo: one(page.memo) } : {}),
+    ...sceneIntent(project, page.id),
   };
   if (Object.keys(intent).length) shot.intent = intent;
   const ruler = rulerOf(panel);
@@ -98,6 +102,14 @@ export function instructionShot(
         },
       };
   }
+  // Where the people and the words are (the background is drawn for them): the balloons, and the rough's
+  // strokes grouped where they touch (mostly the figures, as the tails find them).
+  const balloons = page.lines
+    .filter((line) => line.panel === panel.id && line.text.trim())
+    .map((line) => ({ boxMm: balloonExtent(line).map(r3) }));
+  if (balloons.length) shot.balloons = balloons;
+  const rough = figures(page, panel).map((box) => box.map(r3));
+  if (rough.length) shot.rough = { groupsMm: rough };
   if (bg.place?.trim()) shot.place = { asset: bg.place.trim() };
   const objects = (bg.objects ?? []).map((object) => ({
     id: object.id,
@@ -119,6 +131,17 @@ export function instructionShot(
   applyAnswers(shot, bg.answers);
   shot.output = { take: String(nextTake(takes, panel.id)) };
   return shot;
+}
+
+/** The scene the page is in (its title, when in the story, what happens), for the words of the request. */
+function sceneIntent(project: Project, pageId: string): { scene?: Record<string, string> } {
+  const scene = sceneOf(project, pageId);
+  if (!scene) return {};
+  const out: Record<string, string> = {};
+  if (one(scene.title)) out.title = one(scene.title) as string;
+  if (one(scene.storyTime)) out.storyTime = one(scene.storyTime) as string;
+  if (one(scene.summary)) out.summary = one(scene.summary) as string;
+  return Object.keys(out).length ? { scene: out } : {};
 }
 
 /** 物の範囲 as name-studio keeps it: a box (its outline's bounds), four corners clockwise. */

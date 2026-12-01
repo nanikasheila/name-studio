@@ -148,4 +148,60 @@ describe("指示.json for name-blockout", () => {
     expect(two.far).toBeUndefined();
     expect(two.output).toEqual({ take: "1" });
   });
+
+  it("says where the people and the words are, and the scene the page is in", () => {
+    const p = project();
+    const page = p.pages[0];
+    // A figure (two strokes that touch) and a speck, in panel 1; a line of speech over it.
+    page.strokes.push(
+      {
+        id: "s1",
+        points: [
+          [150, 40, 1],
+          [150, 110, 1],
+        ],
+        widthMm: 0.5,
+        closed: false,
+      },
+      {
+        id: "s2",
+        points: [
+          [140, 50, 1],
+          [165, 52, 1],
+        ],
+        widthMm: 0.5,
+        closed: false,
+      },
+      {
+        id: "s3",
+        points: [
+          [60, 100, 1],
+          [61, 101, 1],
+        ],
+        widthMm: 0.5,
+        closed: false,
+      },
+    );
+    page.lines.push({
+      id: "l1",
+      text: "おはよう",
+      kind: "speech",
+      panel: "panel1",
+      box: [180, 25, 210, 60],
+      fontSizePt: 9,
+      vertical: true,
+    });
+    p.scenes.push({ id: "sc1", title: "朝の教室", summary: "二人が話す", firstPage: page.id, lastPage: page.id, storyTime: "1日目 朝" });
+    const [one, two] = requestInstruction(p, request, []).shots as (Shot & {
+      balloons?: { boxMm: number[] }[];
+      rough?: { groupsMm: number[][] };
+    })[];
+    expect(one.intent).toMatchObject({ scene: { title: "朝の教室", storyTime: "1日目 朝", summary: "二人が話す" } });
+    expect(one.balloons?.length).toBe(1);
+    const [bx0, by0, bx1, by1] = one.balloons?.[0].boxMm ?? [];
+    expect(bx0 <= 180 && by0 <= 25 && bx1 >= 210 && by1 >= 60).toBe(true);
+    expect(one.rough).toEqual({ groupsMm: [[140, 40, 165, 110]] });
+    expect(two.balloons).toBeUndefined();
+    expect(two.rough).toBeUndefined();
+  });
 });
