@@ -33,6 +33,29 @@ function figure(x: number, y: number): Point[][] {
 }
 
 describe("しっぽを付ける", () => {
+  it("leaves a background line across the panel out of the figures when asked (the background's instruction)", () => {
+    const project = newProject("t", 1);
+    const page = project.pages[0];
+    const panel = addPanel(project, page, rectShape([60, 60, 240, 160]));
+    // Two people, and the far edge of a wall drawn across the panel through both of them.
+    const wall: Point[] = [
+      [62, 140],
+      [238, 130],
+    ];
+    for (const stroke of [...figure(200, 155), ...figure(100, 155), wall])
+      addStroke(
+        project,
+        page,
+        stroke.map(([x, y]) => [x, y, 0.5]),
+        0.5,
+      );
+    expect(figures(page, panel).length).toBe(1);
+    const people = figures(page, panel, [60, 60, 240, 160]);
+    expect(people.length).toBe(2);
+    expect(people.every(([x0, , x1]) => x1 - x0 < 20)).toBe(true);
+  });
+
+
   it("aims each speaker at a figure, the first to speak at the rightmost", () => {
     const project = newProject("t", 1);
     const page = project.pages[0];
