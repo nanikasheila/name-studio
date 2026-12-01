@@ -55,7 +55,6 @@ describe("しっぽを付ける", () => {
     expect(people.every(([x0, , x1]) => x1 - x0 < 20)).toBe(true);
   });
 
-
   it("aims each speaker at a figure, the first to speak at the rightmost", () => {
     const project = newProject("t", 1);
     const page = project.pages[0];
