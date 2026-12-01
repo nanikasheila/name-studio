@@ -176,6 +176,22 @@ export interface BackgroundSettings {
   folder?: string;
   /** 素材: the folder of places and things kept for reuse (listed in its 素材.json); none: 背景素材 beside the name. */
   assets?: string;
+  /** 漫画のタッチ the backgrounds are drawn in (name-blockout's work.touch): one hand for the whole work. */
+  touch?: BackgroundTouch;
+}
+
+/** 漫画のタッチ: the lines' weight, the tones' steps (%), a shadow as a tone or a hatching (name-blockout's words). */
+export type TouchLines = "fine" | "normal" | "bold";
+export type TouchShade = "tone" | "hatch" | "both";
+export interface BackgroundTouch {
+  lines?: TouchLines;
+  /** The tones' steps, %: 5 or 10. */
+  toneStep?: number;
+  shade?: TouchShade;
+  /** The hatching's slant on the paper (degrees, rising to the right). */
+  hatchDeg?: number;
+  /** The hatching's pitch (mm). */
+  hatchMm?: number;
 }
 
 /** はみ出し: an area over the panels where borders and gutters are blanked. */

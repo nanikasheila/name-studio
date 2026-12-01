@@ -176,8 +176,17 @@ export function requestInstruction(
       paperMm: [...project.pageFormat.canvasMm],
       binding: project.binding,
       ...(project.backgrounds?.brief?.trim() ? { worldBrief: project.backgrounds.brief.trim() } : {}),
+      ...touchOf(project),
     },
     folders: { background: request.folder, ...(request.assets ? { assets: request.assets.folder } : {}) },
     shots,
   };
+}
+
+/** 漫画のタッチ of the work (name-blockout's work.touch), what is set of it. */
+function touchOf(project: Project): { touch?: Record<string, string | number> } {
+  const touch = Object.fromEntries(
+    Object.entries(project.backgrounds?.touch ?? {}).filter(([, value]) => value !== undefined && value !== ""),
+  );
+  return Object.keys(touch).length ? { touch } : {};
 }

@@ -109,6 +109,32 @@ pub struct BackgroundSettings {
     /// in its 素材.json), shared by the names of a series; none: 背景素材 beside the name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub assets: Option<String>,
+    /// 漫画のタッチ the backgrounds are drawn in (name-blockout's work.touch): one hand for the whole work.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub touch: Option<BackgroundTouch>,
+}
+
+/// 漫画のタッチ: the lines' weight, the tones' steps, a shadow as a tone or a
+/// hatching (name-blockout's words; none: its usual one).
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(optional_fields))]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundTouch {
+    /// fine / normal / bold.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lines: Option<String>,
+    /// The tones' steps, %: 5 or 10.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tone_step: Option<u32>,
+    /// tone / hatch / both.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shade: Option<String>,
+    /// The hatching's slant on the paper (degrees, rising to the right).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hatch_deg: Option<f64>,
+    /// The hatching's pitch (mm).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hatch_mm: Option<f64>,
 }
 
 /// 保留コマ: a panel taken off its page with what is in it, where they were

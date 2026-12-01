@@ -4084,7 +4084,8 @@ function requestInstruction(project, request, takes, app) {
 			title: project.title,
 			paperMm: [...project.pageFormat.canvasMm],
 			binding: project.binding,
-			...project.backgrounds?.brief?.trim() ? { worldBrief: project.backgrounds.brief.trim() } : {}
+			...project.backgrounds?.brief?.trim() ? { worldBrief: project.backgrounds.brief.trim() } : {},
+			...touchOf(project)
 		},
 		folders: {
 			background: request.folder,
@@ -4092,6 +4093,11 @@ function requestInstruction(project, request, takes, app) {
 		},
 		shots
 	};
+}
+/** 漫画のタッチ of the work (name-blockout's work.touch), what is set of it. */
+function touchOf(project) {
+	const touch = Object.fromEntries(Object.entries(project.backgrounds?.touch ?? {}).filter(([, value]) => value !== void 0 && value !== ""));
+	return Object.keys(touch).length ? { touch } : {};
 }
 // src/domain/namecheck.ts
 var ISSUE_LABELS = {

@@ -50,6 +50,7 @@ fn declarations() -> String {
         BackgroundMaterial::decl(&cfg),
         BackgroundAnswer::decl(&cfg),
         BackgroundSettings::decl(&cfg),
+        BackgroundTouch::decl(&cfg),
         PanelBorder::decl(&cfg),
         PanelFill::decl(&cfg),
         PanelEffect::decl(&cfg),

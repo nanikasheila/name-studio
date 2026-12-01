@@ -149,6 +149,13 @@ describe("指示.json for name-blockout", () => {
     expect(two.output).toEqual({ take: "1" });
   });
 
+  it("writes the work's 漫画のタッチ (what is set of it)", () => {
+    const p = project();
+    expect((requestInstruction(p, request, []).work as Record<string, unknown>).touch).toBeUndefined();
+    p.backgrounds = { touch: { shade: "hatch", toneStep: 10 } };
+    expect((requestInstruction(p, request, []).work as Record<string, unknown>).touch).toEqual({ shade: "hatch", toneStep: 10 });
+  });
+
   it("says where the people and the words are, and the scene the page is in", () => {
     const p = project();
     const page = p.pages[0];

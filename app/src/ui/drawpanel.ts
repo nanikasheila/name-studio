@@ -71,7 +71,7 @@ import { BACKGROUND_DPI } from "../domain/background";
 import { DrawAssets } from "./drawassets";
 import { DrawReview } from "./drawreview";
 import { instructionSummary, instructionsView, tag as element } from "./drawinstructions";
-import type { BackgroundSettings, Page, Panel, Project, RoughImage, StoredImage } from "../model/model";
+import type { BackgroundSettings, BackgroundTouch, Page, Panel, Project, RoughImage, StoredImage } from "../model/model";
 import { readImage } from "../render/pictures";
 import { panelPreview, requestPictures } from "../service/bgpictures";
 import { markdownView } from "./mdview";
@@ -260,6 +260,67 @@ export class DrawPanel {
     writeText(DRAW_KEY, JSON.stringify(this.settings));
   }
 
+  /** 漫画のタッチ of the whole work (name-blockout's work.touch): the lines, the tones' steps, the shadows. */
+  private touchRow(): HTMLElement {
+    const choices: [keyof BackgroundTouch, string, string, [string, string][]][] = [
+      [
+        "lines",
+        "線",
+        "線の太さ（いちばん深い境界の線。いちばん細いペン 0.15 mm は変わらない）",
+        [
+          ["fine", "細め"],
+          ["normal", "ふつう"],
+          ["bold", "太め"],
+        ],
+      ],
+      [
+        "toneStep",
+        "トーン",
+        "トーンの段階（スクリーントーンのように、この刻みの濃さだけにする）",
+        [
+          ["5", "5% 刻み"],
+          ["10", "10% 刻み"],
+        ],
+      ],
+      [
+        "shade",
+        "影",
+        "影の描き方（ハッチング: いちばん細いペンの平行線。葉の影はいつもトーン）",
+        [
+          ["tone", "トーン"],
+          ["hatch", "ハッチング"],
+          ["both", "トーン＋ハッチング"],
+        ],
+      ],
+    ];
+    const selects = choices.map(([key, label, title, options]) => {
+      const select = element("select", { "data-touch": key, "aria-label": label, title }) as HTMLSelectElement;
+      select.append(
+        element("option", { value: "" }, `${label}: 既定`),
+        ...options.map(([value, text]) => element("option", { value }, `${label}: ${text}`)),
+      );
+      select.addEventListener("change", () =>
+        this.host.edit((project) => {
+          const next: BackgroundTouch = { ...project.backgrounds?.touch };
+          if (!select.value) delete next[key];
+          else if (key === "toneStep") next.toneStep = Number(select.value);
+          else (next as Record<string, string>)[key] = select.value;
+          const settings: BackgroundSettings = { ...project.backgrounds, touch: next };
+          if (!Object.keys(next).length) delete settings.touch;
+          if (Object.keys(settings).length) project.backgrounds = settings;
+          else delete project.backgrounds;
+        }),
+      );
+      return select;
+    });
+    return element(
+      "div",
+      { class: "assist-row drawing-touch", "data-part": "touch" },
+      element("span", { class: "hint", title: "作品全体の漫画のタッチ（作画まで描くとき、どのコマも同じ手で）" }, "タッチ"),
+      ...selects,
+    );
+  }
+
   private part<T extends HTMLElement>(name: string): T {
     return this.built!.querySelector<T>(`[data-part="${name}"]`)!;
   }
@@ -352,6 +413,7 @@ export class DrawPanel {
       }),
     );
     world.addEventListener("keydown", (event) => event.stopPropagation());
+    const touch = this.touchRow();
     const note = element("textarea", {
       "data-part": "note",
       rows: "1",
@@ -419,6 +481,7 @@ export class DrawPanel {
       element("div", { class: "drawing-folder" }, element("span", { "data-part": "folder" }), pick, show, reload),
       this.review.setupView(),
       world,
+      touch,
       this.assets.view(),
     ) as HTMLDetailsElement;
     setup.open = !this.settings.allowed;
@@ -543,6 +606,10 @@ export class DrawPanel {
     effort.disabled = !efforts.length && !this.effort;
     const world = this.part<HTMLTextAreaElement>("world");
     if (document.activeElement !== world) world.value = this.host.project()?.backgrounds?.brief ?? "";
+    const touch = this.host.project()?.backgrounds?.touch ?? {};
+    for (const select of this.part("touch").querySelectorAll<HTMLSelectElement>("select")) {
+      select.value = String(touch[select.dataset.touch as keyof BackgroundTouch] ?? "");
+    }
     this.part("folder").textContent = this.folder ?? "（ネームの隣の「〇〇_背景」に作ります）";
     this.part("folder").title = this.folder ?? "";
     this.part<HTMLButtonElement>("show").disabled = !this.folder;
