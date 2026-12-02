@@ -511,7 +511,11 @@ export type BackgroundTouch = {
  */
 lines?: string, 
 /**
- * The tones' steps, %: 5 or 10.
+ * screen (a few screen tones: 10, 30 and 50 %) / steps (every toneStep %).
+ */
+tones?: string, 
+/**
+ * The tones' steps, %: 5 or 10 (with tones "steps").
  */
 toneStep?: number, 
 /**

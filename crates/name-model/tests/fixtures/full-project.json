@@ -1639,6 +1639,7 @@
     "assets": "../背景素材",
     "touch": {
       "lines": "bold",
+      "tones": "steps",
       "toneStep": 10,
       "shade": "hatch",
       "hatchDeg": 30,

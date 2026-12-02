@@ -276,8 +276,9 @@ export class DrawPanel {
       [
         "toneStep",
         "トーン",
-        "トーンの段階（スクリーントーンのように、この刻みの濃さだけにする）",
+        "トーンの段階（既定はスクリーントーン 3 段 = 10%・30%・50% と白・ベタ。刻みにすると、この刻みの濃さだけにする）",
         [
+          ["screen", "3 段（10・30・50%）"],
           ["5", "5% 刻み"],
           ["10", "10% 刻み"],
         ],
@@ -302,8 +303,13 @@ export class DrawPanel {
       select.addEventListener("change", () =>
         this.host.edit((project) => {
           const next: BackgroundTouch = { ...project.backgrounds?.touch };
-          if (!select.value) delete next[key];
-          else if (key === "toneStep") next.toneStep = Number(select.value);
+          if (key === "toneStep") {
+            // One choice, two words: a few screen tones, or every step of 5 or 10 %.
+            delete next.tones;
+            delete next.toneStep;
+            if (select.value === "screen") next.tones = "screen";
+            else if (select.value) Object.assign(next, { tones: "steps", toneStep: Number(select.value) });
+          } else if (!select.value) delete next[key];
           else (next as Record<string, string>)[key] = select.value;
           const settings: BackgroundSettings = { ...project.backgrounds, touch: next };
           if (!Object.keys(next).length) delete settings.touch;
@@ -608,7 +614,8 @@ export class DrawPanel {
     if (document.activeElement !== world) world.value = this.host.project()?.backgrounds?.brief ?? "";
     const touch = this.host.project()?.backgrounds?.touch ?? {};
     for (const select of this.part("touch").querySelectorAll<HTMLSelectElement>("select")) {
-      select.value = String(touch[select.dataset.touch as keyof BackgroundTouch] ?? "");
+      const key = select.dataset.touch as keyof BackgroundTouch;
+      select.value = key === "toneStep" && touch.tones === "screen" ? "screen" : String(touch[key] ?? "");
     }
     this.part("folder").textContent = this.folder ?? "（ネームの隣の「〇〇_背景」に作ります）";
     this.part("folder").title = this.folder ?? "";

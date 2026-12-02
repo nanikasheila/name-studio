@@ -183,9 +183,12 @@ export interface BackgroundSettings {
 /** 漫画のタッチ: the lines' weight, the tones' steps (%), a shadow as a tone or a hatching (name-blockout's words). */
 export type TouchLines = "fine" | "normal" | "bold";
 export type TouchShade = "tone" | "hatch" | "both";
+/** screen: a few screen tones (10, 30 and 50 %) with white and ベタ; steps: every toneStep %. */
+export type TouchTones = "screen" | "steps";
 export interface BackgroundTouch {
   lines?: TouchLines;
-  /** The tones' steps, %: 5 or 10. */
+  tones?: TouchTones;
+  /** The tones' steps, %: 5 or 10 (with tones "steps"). */
   toneStep?: number;
   shade?: TouchShade;
   /** The hatching's slant on the paper (degrees, rising to the right). */

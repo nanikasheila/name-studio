@@ -355,7 +355,7 @@ export const FULL_PROJECT: Full<Project> = {
     brief: "ライト建築風の家と黒い EV バン",
     folder: "第1話_背景",
     assets: "../背景素材",
-    touch: { lines: "bold", toneStep: 10, shade: "hatch", hatchDeg: 30, hatchMm: 0.8 },
+    touch: { lines: "bold", tones: "steps", toneStep: 10, shade: "hatch", hatchDeg: 30, hatchMm: 0.8 },
   },
   series: "../作品.nameseries",
   nextId: 42,

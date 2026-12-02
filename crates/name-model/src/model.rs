@@ -123,7 +123,10 @@ pub struct BackgroundTouch {
     /// fine / normal / bold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lines: Option<String>,
-    /// The tones' steps, %: 5 or 10.
+    /// screen (a few screen tones: 10, 30 and 50 %) / steps (every toneStep %).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tones: Option<String>,
+    /// The tones' steps, %: 5 or 10 (with tones "steps").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tone_step: Option<u32>,
     /// tone / hatch / both.
