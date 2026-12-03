@@ -2,6 +2,8 @@
 
 Name Studio を直したり、自分でビルドしたりする人向けの説明です。使い方は [README](../README.md) と [使い方のくわしい説明](guide.md) にあります。
 
+**機能を足す・直す前に、[要求定義書](requirements/README.md)を読みます。** コードからは読めない「なぜ」・変えてはいけないこと・作者が却下したことが、出典付きであります。要求を変えるときは、先にそちらを直します。
+
 全体の組み立て（どこに何があるか、層の決まり、守り）は [ARCHITECTURE.md](ARCHITECTURE.md) にまとめてあります。
 CSP のファイル形式の仕様は [csp-format の docs/spec](https://github.com/nanikasheila/csp-format/tree/main/docs/spec) が正本です
 （このリポジトリの `docs/csp-*.md` は、Name Studio がその形式をどう使うかの覚え書き）。
