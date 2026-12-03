@@ -146,13 +146,13 @@ flowchart TD
   P --> G5["G5 他の作者にも配れて保てる"]
   P --> G6["G6 CSP 形式を 1 か所に"]
   P --> G7["G7 要求を損なわずに開発を続ける"]
-  G1 --> NSa["NS1–NS4 保存・上書き・取りこぼし・元に戻す"]
-  G2 --> NSb["NS5–NS11 書き出し・読み戻し・ペン・ほかの形式"]
+  G1 --> NSa["NS1–NS4・NS32 保存・上書き・取りこぼし・元に戻す・シリーズ"]
+  G2 --> NSb["NS5–NS11・NS31 書き出し・読み戻し・セリフだけ反映・ペン・ほかの形式"]
   G2 --> SP["SP1–SP5 csp-name-splitter"]
-  G3 --> NSc["NS12–NS21 描き心地・直す・見開き・動的・構成"]
+  G3 --> NSc["NS12–NS21・NS30 描き心地・直す・見開き・動的・構成・時間"]
   G4 --> NSd["NS22–NS24 線引き・AI 相談・作画の欄"]
   NSd -. "指示書・結果の約束だけ" .- NB["name-blockout<br/>（サブモジュール。要求定義書は別）"]
-  G5 --> NSe["NS25–NS30 更新・設定・ヘルプ・ライセンス・品質"]
+  G5 --> NSe["NS25–NS29 更新・設定・ヘルプ・品質・署名"]
   G6 --> CF["CF1–CF5 csp-format（R1–R19）"]
   G7 --> W["W1–W7 進め方"]
 ```
@@ -170,8 +170,8 @@ flowchart TD
 - **要求仕様**:
   - G1.1 元のファイル（作者の原稿・ネーム・素材）には書かない。写しで作業する（[C2](#c2-元のファイルは読むだけ写しで作業する)）。
   - G1.2 アプリが書くファイルは、途中で止まっても前の中身が残る書き方にする。
-  - G1.3 既存のファイルを黙って上書きしない。黙って中身を落とさない。
-- **実装**: name-studio NS1〜NS4
+  - G1.3 既存のファイルを黙って上書きしない。黙って中身を落とさない。聞けない経路（コマンドラインの一括書き出しなど）は、例外として上書きしたものを記録に残す。経路ごとの期待は name-studio NS2.6 の表。
+- **実装**: name-studio NS1〜NS4・NS32
 
 ### G2 CSP の原稿へ損なわずに渡し、戻せる
 - **優先度**: 必須
@@ -183,10 +183,10 @@ flowchart TD
 - **確かめ方**: 書き出したファイルを PC の CSP EX で開き、落ちない・「*」が付かない・レイヤーが編集できることを、スレッド自身が確かめる（[W4](#w4-csp-での確認はスレッド自身が行う)）。CSP の判定が最終的な正解（[C7](#c7-csp-の判定が最終的な正解)）。
 - **要求仕様**:
   - G2.1 書き出した .clip / .cmc は CSP EX で開け、開いただけで「*」が付かない。
-  - G2.2 コマ枠・フキダシ・ラフ線はベクター、セリフはテキストのまま、CSP で編集できる。
+  - G2.2 既定ではコマ枠・フキダシ・ラフ線はベクター、セリフはテキストのまま、CSP で編集できる。作者が選んだときだけラフ線をラスターにする（NS7.2）。
   - G2.3 見開き・綴じ・ノンブル・作品情報を CSP の作品の設定として渡す。
   - G2.4 CSP で加えたものをネームへ戻せる（ネームが正本のまま）。
-- **実装**: name-studio NS5〜NS11、csp-format、csp-name-splitter SP1〜SP5
+- **実装**: name-studio NS5〜NS11・NS31、csp-format、csp-name-splitter SP1〜SP5
 
 ### G3 ネームを手が止まらずに作れる
 - **優先度**: 必須
@@ -200,7 +200,7 @@ flowchart TD
   - G3.1 「感覚的に」: 描く・割る・置くが手の動きで済む。同じ操作は道具が変わっても同じ意味。
   - G3.2 「動的に」: 直したらすぐ見開き・全体に反映され、試し直しが軽い。
   - G3.3 「滞りなく」: 起動・自動保存・書き出し・更新で作業が途切れない。
-- **実装**: name-studio NS12〜NS21
+- **実装**: name-studio NS12〜NS21・NS30
 
 ### G4 CSP ではできないことを担う
 - **優先度**: 高
@@ -226,7 +226,7 @@ flowchart TD
   - G5.1 更新は自動で届き、試験版と正式版を分ける。
   - G5.2 作者以外の使い方（左綴じ・Webtoon・キー・見た目）を設定で選べる。
   - G5.3 配布物はオープン（GPL-3.0-or-later）で、依存と素材のライセンスが両立する。
-- **実装**: name-studio NS25〜NS30
+- **実装**: name-studio NS25〜NS29
 
 ### G6 CSP 形式の知識を 1 か所にまとめ、再利用できる部品にする
 - **優先度**: 中
@@ -429,8 +429,8 @@ flowchart TD
 | リポジトリ | 文書 | 担う上位要求 | 状態 |
 |---|---|---|---|
 | name-studio | [docs/requirements/name-studio.md](name-studio.md) | G1 G2 G3 G4 G5 | 開発中 |
-| csp-format | [docs/requirements.md](https://github.com/nanikasheila/csp-format/blob/main/docs/requirements.md) | G6（G2 を支える） | 必須要求は済 |
-| csp-name-splitter | [docs/requirements.md](https://github.com/nanikasheila/csp-name-splitter/blob/main/docs/requirements.md) | G2 | 保守（[8 章 Q3](#8-確認待ち)） |
+| csp-format | [docs/requirements.md](https://github.com/nanikasheila/csp-format/blob/main/docs/requirements.md) | G6（G2 を支える） | 必須要求は済（R17.4 だけ一部） |
+| csp-name-splitter | [docs/requirements.md](https://github.com/nanikasheila/csp-name-splitter/blob/main/docs/requirements.md) | G2 | 保守（推定。[8 章 Q3](#8-確認待ち) で確認中） |
 
 ### 6.1 リポジトリの間の約束
 
@@ -438,8 +438,9 @@ flowchart TD
 
 | 約束 | 出す側 → 使う側 | 形式 |
 |---|---|---|
-| CSP の読み書き | csp-format → name-studio・csp-name-splitter | Rust / Python の API、`docs/spec/` |
-| 形式の参照実装 | csp-name-splitter → name-studio の CI | `REFERENCE_REF` の Python 版 |
+| CSP の読み書き（実行時の依存） | csp-format → name-studio | Rust の API（`Cargo.toml` の rev） |
+| 形式の仕様（参照） | csp-format → name-studio・csp-name-splitter | `docs/spec/`。csp-name-splitter は自前の Python の読み取り（`name_splitter/csp`）を使い、形式の文書だけ csp-format を見る |
+| 比較（CI） | csp-name-splitter → name-studio の CI | `REFERENCE_REF` で固定した Python 版と `inspect` を突き合わせる。比較用で、正解は csp-format の仕様と CSP 自身 |
 
 ### 6.2 切り離したサブモジュール: name-blockout
 
@@ -451,8 +452,10 @@ name-blockout（ネームの指示から Blender で背景を作る道具）は*
 
 | 約束 | 出す側 → 使う側 | 形式 |
 |---|---|---|
-| 背景の指示 | name-studio → name-blockout | `指示.json`（name-blockout の `schema/v1/instruction.schema.json`） |
-| 背景の結果 | name-blockout → name-studio | `案/<コマ>/<番号>/` と `背景.json` |
+| 背景の指示 | name-studio → name-blockout | `指示.json`（`format` = `name-blockout/instruction`、`formatVersion` 1、name-blockout の `schema/v1/instruction.schema.json`） |
+| 背景の結果 | name-blockout → name-studio | 絵は `案/<コマ>/<番号>/`。一覧は依頼ごとの `依頼/<依頼 id>/背景.json`（同時に頼んでも互いに上書きしない）と、前からのフォルダー直下の `背景.json`。name-studio は両方を読み、同じコマ・番号は後のものが勝つ |
+
+版の決まり（name-blockout の `docs/instruction-format.md`）: 意味が変わる変更は `formatVersion` を上げ、読む側は知らない版をはっきり断る。項目を足すだけなら同じ版のまま、両方のスキーマに同じ PR の組で足す（知らない項目はスキーマで断るので、読む側 name-blockout を先に出す）。
 
 ---
 
@@ -500,7 +503,7 @@ name-blockout（ネームの指示から Blender で背景を作る道具）は*
 1. その機能が、どの上位要求（G）のためかを決める。どれにも当たらないなら、作者に聞く（新しい上位要求か、趣旨にそぐわないか）。
 2. 触るリポジトリの要求定義書で、既存の下位要求を探す。あれば要求仕様を足す。なければ新しい下位要求を足す（ID は続きの番号）。
 3. 「なぜ」と「出典」に作者の言葉を書く。作者の言葉がなく Claude の推定なら「推定（Claude）」と書き、8 章に載せる。
-4. 既存の要求とぶつかるなら、優先度の高いほうを取り、推定した順と整理案を添えて作者に聞く（W1.1）。決まったら 7 章に古い決定を移す。
+4. 既存の要求とぶつかるように見えたら、まず条件で分けて両立できないかを探す（例: 「ラフ線は既定でベクター、作者が選んだときだけラスター」で G2.2 と NS7.2 が両立する）。同じ条件で両立しないときだけ、優先度の高いほうを取り、推定した順と整理案を添えて作者に聞く（W1.1）。決まったら 7 章に古い決定を移す。
 5. 同じ PR で実装と文書を直す。PR の本文に関係する要求の ID を書く。
 
 ### 9.2 作者の決定・言葉が来たとき
@@ -518,4 +521,4 @@ python3 tools/check_requirements.py docs/requirements/*.md   # name-studio（CI 
 
 | 版 | 日付 | 変更 |
 |---|---|---|
-| 1.0 | 2026-12-03 | 初版。メモ 115 件・各リポジトリの docs・2026-10-22 の要求開発 Doc・作者の決定から起こした。同じ日の作者の指示で name-blockout を切り離し（上位要求の背景・背景の進め方 3 件を name-blockout の文書へ移し、番号を詰めた） |
+| 1.0 | 2026-12-03 | 初版。メモ 115 件・各リポジトリの docs・2026-10-22 の要求開発 Doc・作者の決定から起こした。同じ日の作者の指示で name-blockout を切り離し（上位要求の背景・背景の進め方 3 件を name-blockout の文書へ移し、番号を詰めた）。上位要求の順を作者の決定でネーム ＞ CSP に。Codex のレビュー（GPT-6.2 Astra、3/5・指摘 20 件）を受けて、上書きの例外・条件で両立させる手順・リポジトリの間の約束（実行時の依存・仕様・比較）・背景の結果の置き場所と版の決まりを直し、点検に親の書式・要求仕様の所属・0 件の検出を足した |
