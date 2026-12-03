@@ -7,7 +7,7 @@ CLIP STUDIO PAINT（CSP）の原稿へ損なわずに渡すためにあります
 
 コードからは読めない「なぜ」「変えてはいけないこと」「作者が却下したこと」は、要求定義書にあります。作業の前に読みます。
 
-- [docs/requirements/README.md](docs/requirements/README.md) — プロジェクト全体（4 リポジトリ）の目的・上位要求・制約・進め方・置き換わった決定。**正本**
+- [docs/requirements/README.md](docs/requirements/README.md) — プロジェクト全体（name-studio・csp-format・csp-name-splitter。name-blockout はサブモジュールで別）の目的・上位要求・制約・進め方・置き換わった決定。**正本**
 - [docs/requirements/name-studio.md](docs/requirements/name-studio.md) — このリポジトリの下位要求（NS）と要求仕様
 
 新しい機能を足す・要求とぶつかる変更をするときは、README の 9 章の手順で**先に要求定義書を直し**、同じ PR に入れます。

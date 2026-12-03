@@ -10,7 +10,6 @@ This checks what a reader (person or agent) relies on, not the wording:
 - Every 親 names a requirement that exists in the given files; 「置き換え → X」 names one too.
 
 Usage: python3 tools/check_requirements.py docs/requirements/*.md
-Copied as-is to nanikasheila/name-blockout tools/ (its pytest runs it); keep the copies the same.
 Standard library only, so the same file can be copied into the other repositories' checks.
 """
 
@@ -20,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-ID = r"(?:G|C|W|NS|NB|SP|CF)\d+"
+ID = r"(?:G|C|W|NS|SP|CF)\d+"
 HEADING = re.compile(rf"^###\s+({ID})\s+\S")
 FIELD = re.compile(r"^- \*\*(.+?)\*\*:\s*(.*)$")
 SPEC = re.compile(rf"^\s+- ({ID}(?:\.\d+)+)\s")
