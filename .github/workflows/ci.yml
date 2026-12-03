@@ -73,6 +73,9 @@ jobs:
       - name: Check the list of bundled libraries
         run: python3 tools/third_party.py --check
 
+      - name: Check the requirement documents
+        run: python3 tools/check_requirements.py docs/requirements/README.md docs/requirements/name-studio.md
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
