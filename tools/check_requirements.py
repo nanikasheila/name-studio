@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-ID = r"(?:G|C|W|NS|SP|CF)\d+"
+ID = r"(?:G|C|W|NS|NF|SP|CF)\d+"
 HEADING = re.compile(rf"^###\s+({ID})\s+\S")
 FIELD = re.compile(r"^- \*\*(.+?)\*\*:\s*(.*)$")
 SPEC = re.compile(rf"^\s+- ({ID}(?:\.\d+)+)\s")

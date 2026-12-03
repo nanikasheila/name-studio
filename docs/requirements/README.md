@@ -15,7 +15,7 @@ Blender で背景を作る name-blockout は**サブモジュール**で、こ�
 
 1. まず [1 章 目的](#1-目的) と [3 章 上位要求](#3-上位要求) を読む。どの変更も、どれかの上位要求のためにあります。
 2. 触るリポジトリの要求定義書（下位要求・要求仕様）を読む。触る機能の要求に「なぜ」と「確かめ方」が書いてあります。
-3. [4 章 全体の制約](#4-全体の制約) と [5 章 進め方の要求](#5-進め方の要求) は、どのリポジトリの作業でも守ります。
+3. [4 章 全体の制約](#4-全体の制約) と [5 章 進め方の要求](#5-進め方の要求) は、どのリポジトリの作業でも守ります。速さ・壊れにくさ・互換などの目標値は [非機能要求](non-functional.md)（NF）にあり、新しい機能を足すときに下回っていないかを確かめます。
 4. [7 章 置き換わった決定](#7-置き換わった決定と見送ったもの) を見て、古い決定（コード・コメント・古い PR に残っているもの）を正しいと思い込まない。
 5. 新しい機能を足す・要求とぶつかる変更をするときは [9 章](#9-この文書の変え方) の手順で、**先にこの文書を直します**。
 
@@ -27,6 +27,7 @@ Blender で背景を作る name-blockout は**サブモジュール**で、こ�
 | `C1`〜 | 全体の制約（どの作業でも破ってはいけないこと） | この文書 4 章 |
 | `W1`〜 | 進め方の要求（開発・確認・報告のしかた） | この文書 5 章 |
 | `NS1`〜 / `NS1.1`〜 | name-studio の下位要求 / 要求仕様 | [name-studio.md](name-studio.md) |
+| `NF1`〜 / `NF1.1`〜 | 非機能要求（品質特性ごとの目標値と測り方） / その要求仕様 | [non-functional.md](non-functional.md) |
 | `CF1`〜 / `R1`〜 | csp-format の下位要求 / 要求仕様（R は既存の番号のまま。ほかから呼ぶときは `CF-R1`） | csp-format の `docs/requirements.md` |
 | `SP1`〜 / `SP1.1`〜 | csp-name-splitter の下位要求 / 要求仕様 | csp-name-splitter の `docs/requirements.md` |
 
@@ -155,6 +156,7 @@ flowchart TD
   G5 --> NSe["NS25–NS29 更新・設定・ヘルプ・品質・署名"]
   G6 --> CF["CF1–CF5 csp-format（R1–R19）"]
   G7 --> W["W1–W7 進め方"]
+  G3 -.-> NF["NF1–NF15 非機能要求<br/>（速さ・信頼・互換・使用性・安全・保守・移植）"]
 ```
 
 ### 3.3 上位要求の中身
@@ -429,6 +431,7 @@ flowchart TD
 | リポジトリ | 文書 | 担う上位要求 | 状態 |
 |---|---|---|---|
 | name-studio | [docs/requirements/name-studio.md](name-studio.md) | G1 G2 G3 G4 G5 | 開発中 |
+| 全体の非機能要求 | [docs/requirements/non-functional.md](non-functional.md) | G1 G2 G3 G5 G7（NF1〜NF15） | 開発中 |
 | csp-format | [docs/requirements.md](https://github.com/nanikasheila/csp-format/blob/main/docs/requirements.md) | G6（G2 を支える） | 必須要求は済（R17.4 だけ一部） |
 | csp-name-splitter | [docs/requirements.md](https://github.com/nanikasheila/csp-name-splitter/blob/main/docs/requirements.md) | G2 | 保守（推定。[8 章 Q3](#8-確認待ち) で確認中） |
 
