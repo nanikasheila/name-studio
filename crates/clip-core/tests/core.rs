@@ -1,5 +1,5 @@
 //! Unit tests on synthetic data. Real CSP files contain artwork and stay out
-//! of the repository; `tools/compare_with_python.py` covers them locally.
+//! of the repository.
 
 use clip_core::text::{
     FontName, NewText, TextEdge, build_tlv, line_spacing, parse_text_attributes, parse_tlv, retarget_add_attributes,

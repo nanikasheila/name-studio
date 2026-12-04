@@ -2,8 +2,7 @@
 //!
 //! Only CSP can confirm a file opens; these tests check that what is written
 //! reads back with the planned layers, positions, sizes and page order, and
-//! that input files are never changed. `tools/compare_with_python.py`
-//! additionally checks the output against the Python reference.
+//! that input files are never changed.
 
 use std::path::{Path, PathBuf};
 

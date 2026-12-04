@@ -248,7 +248,7 @@ export class DrawAssets {
       list: "drawing-licenses",
       "aria-label": "ライセンス",
       placeholder: "ライセンス",
-      title: "素材のライセンス（CC0-1.0・CC-BY-4.0 など。自分で作ったものは own）。無料で商用にも使えるものだけ背景に使われます",
+      title: "素材のライセンス（CC0-1.0 など。自分で作ったものは own）。背景に使われるのは CC0 と同等のものと、CC-BY-4.0 などを作者が素材.json の allowLicenses で許したものだけです",
     });
     license.value = asset.license ?? "";
     license.size = 10;

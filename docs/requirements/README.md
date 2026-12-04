@@ -1,11 +1,12 @@
 # 要求定義書（プロジェクト全体）
 
-この文書は、name-studio・csp-format・csp-name-splitter の 3 つのリポジトリが
+この文書は、name-studio と csp-format の 2 つのリポジトリが
 **何のためにあり、何を守らなければならないか**を、作者の言葉と決定を出典にして残すものです。
 Blender で背景を作る name-blockout は**サブモジュール**で、この文書の木には入りません（[6.2](#62-切り離したサブモジュール-name-blockout)）。
+最初の道具 csp-name-splitter は引退し、アーカイブしました（2026-12-04 15:49 JST 作者、[7 章](#7-置き換わった決定)）。
 ここが全体の正本です。各リポジトリの下位要求と要求仕様は、それぞれのリポジトリの要求定義書にあります（[6 章](#6-下位要求の置き場所)）。
 
-- 版: 1.0（2026-12-03）
+- 版: 1.1（2026-12-04）
 - 正本: `nanikasheila/name-studio` の `docs/requirements/README.md`
 - 変える人: 作者（シイラちゃん）と、作者の依頼で開発する AI エージェント。変え方は [9 章](#9-この文書の変え方)
 
@@ -29,7 +30,7 @@ Blender で背景を作る name-blockout は**サブモジュール**で、こ�
 | `NS1`〜 / `NS1.1`〜 | name-studio の下位要求 / 要求仕様 | [name-studio.md](name-studio.md) |
 | `NF1`〜 / `NF1.1`〜 | 非機能要求（品質特性ごとの目標値と測り方） / その要求仕様 | [non-functional.md](non-functional.md) |
 | `CF1`〜 / `R1`〜 | csp-format の下位要求 / 要求仕様（R は既存の番号のまま。ほかから呼ぶときは `CF-R1`） | csp-format の `docs/requirements.md` |
-| `SP1`〜 / `SP1.1`〜 | csp-name-splitter の下位要求 / 要求仕様 | csp-name-splitter の `docs/requirements.md` |
+| `SP1`〜 / `SP1.1`〜 | csp-name-splitter の下位要求 / 要求仕様（引退。アーカイブで読むだけ） | csp-name-splitter の `docs/requirements.md` |
 
 一度付けた ID は使い回しません。要求をやめたら消さずに「状態: 見送り」か「置き換え → 新しい ID」にします。
 
@@ -99,7 +100,7 @@ Blender で背景を作る name-blockout は**サブモジュール**で、こ�
 |---|---|---|
 | 2026-10-21 | 本当の目的: ネーム用紙の .clip から、ページの .clip と作品の .cmc を直接作りたい | csp-name-splitter v2.0.0（段階 0〜5） |
 | 2026-10-22 | 「ネームを作るための専用ツール」にできないか。配布する前提 | name-studio（Rust + Tauri 2）を新しいリポジトリで |
-| 2026-10-22 | 分割は内枠を原稿の**基本枠**に合わせる（それまでは仕上がり枠） | [SP2](#6-下位要求の置き場所) |
+| 2026-10-22 | 分割は内枠を原稿の**基本枠**に合わせる（それまでは仕上がり枠） | NS5.4 |
 | 2026-10-22 23:44 | 「より感覚的に、動的に、滞りなく作業できる作業環境」を要求開発から | 要求 R1〜R16、計画 E1〜E4（[要求開発 Doc](https://claude.ai/artifact/QNw3b6psCm14GbYmRmJhVb)） |
 | 2026-10-23 | 回答: 止まるのは「修正や消す作業」、台本は Markdown、name-studio は「CSP でできないことができるツール」、見開きは必須 | [G3](#g3-ネームを手が止まらずに作れる) [G4](#g4-csp-ではできないことを担う) |
 | 2026-10-24〜26 | 一画面に統合・連続モード・設計品質の点検。CSP 互換の部分は csp-format に任せる | csp-format が形式の正本に（[G6](#g6-csp-形式の知識を-1-か所にまとめ再利用できる部品にする)） |
@@ -129,7 +130,7 @@ Blender で背景を作る name-blockout は**サブモジュール**で、こ�
 |---|---|---|---|---|
 | 1 | G1 | 作品と作業を失わない・壊さない | 全部 | 2026-10-21・10-23・11-25 |
 | 2 | G3 | ネームを手が止まらずに作れる | name-studio | 2026-10-22 23:44・10-23 |
-| 3 | G2 | CSP の原稿へ損なわずに渡し、戻せる | name-studio・csp-format・csp-name-splitter | 2026-10-21・10-22・11-25 |
+| 3 | G2 | CSP の原稿へ損なわずに渡し、戻せる | name-studio・csp-format | 2026-10-21・10-22・11-25 |
 | 4 | G4 | CSP ではできないことを担う（役割の線引き） | name-studio | 2026-10-23・11-13 |
 | 5 | G5 | 他の作者にも配れて、保ち続けられる | name-studio（全部） | 2026-10-22・10-23・10-28 |
 | 6 | G6 | CSP 形式の知識を 1 か所にまとめ、再利用できる部品にする | csp-format | 2026-10-24・10-26 |
@@ -149,7 +150,6 @@ flowchart TD
   P --> G7["G7 要求を損なわずに開発を続ける"]
   G1 --> NSa["NS1–NS4・NS32 保存・上書き・取りこぼし・元に戻す・シリーズ"]
   G2 --> NSb["NS5–NS11・NS31 書き出し・読み戻し・セリフだけ反映・ペン・ほかの形式"]
-  G2 --> SP["SP1–SP5 csp-name-splitter"]
   G3 --> NSc["NS12–NS21・NS30 描き心地・直す・見開き・動的・構成・時間"]
   G4 --> NSd["NS22–NS24 線引き・AI 相談・作画の欄"]
   NSd -. "指示書・結果の約束だけ" .- NB["name-blockout<br/>（サブモジュール。要求定義書は別）"]
@@ -188,7 +188,7 @@ flowchart TD
   - G2.2 既定ではコマ枠・フキダシ・ラフ線はベクター、セリフはテキストのまま、CSP で編集できる。作者が選んだときだけラフ線をラスターにする（NS7.2）。
   - G2.3 見開き・綴じ・ノンブル・作品情報を CSP の作品の設定として渡す。
   - G2.4 CSP で加えたものをネームへ戻せる（ネームが正本のまま）。
-- **実装**: name-studio NS5〜NS11・NS31、csp-format、csp-name-splitter SP1〜SP5
+- **実装**: name-studio NS5〜NS11・NS31、csp-format（csp-name-splitter の SP1〜SP5 は引退し、ネーム用紙の取り込みと CSP 書き出しは name-studio の NS5〜NS9・NS11 が担う）
 
 ### G3 ネームを手が止まらずに作れる
 - **優先度**: 必須
@@ -433,7 +433,7 @@ flowchart TD
 | name-studio | [docs/requirements/name-studio.md](name-studio.md) | G1 G2 G3 G4 G5 | 開発中 |
 | 全体の非機能要求 | [docs/requirements/non-functional.md](non-functional.md) | G1 G2 G3 G5 G7（NF1〜NF15） | 開発中 |
 | csp-format | [docs/requirements.md](https://github.com/nanikasheila/csp-format/blob/main/docs/requirements.md) | G6（G2 を支える） | 必須要求は済（R17.4 だけ一部） |
-| csp-name-splitter | [docs/requirements.md](https://github.com/nanikasheila/csp-name-splitter/blob/main/docs/requirements.md) | G2 | 保守（推定。[8 章 Q3](#8-確認待ち) で確認中） |
+| csp-name-splitter | [docs/requirements.md](https://github.com/nanikasheila/csp-name-splitter/blob/main/docs/requirements.md) | （G2） | 引退・アーカイブ（2026-12-04 15:49 JST 作者「もう使っていない」） |
 
 ### 6.1 リポジトリの間の約束
 
@@ -442,8 +442,7 @@ flowchart TD
 | 約束 | 出す側 → 使う側 | 形式 |
 |---|---|---|
 | CSP の読み書き（実行時の依存） | csp-format → name-studio | Rust の API（`Cargo.toml` の rev） |
-| 形式の仕様（参照） | csp-format → name-studio・csp-name-splitter | `docs/spec/`。csp-name-splitter は自前の Python の読み取り（`name_splitter/csp`）を使い、形式の文書だけ csp-format を見る |
-| 比較（CI） | csp-name-splitter → name-studio の CI | `REFERENCE_REF` で固定した Python 版と `inspect` を突き合わせる。比較用で、正解は csp-format の仕様と CSP 自身 |
+| 形式の仕様（参照） | csp-format → name-studio | `docs/spec/`。正解は csp-format の仕様と CSP 自身 |
 
 ### 6.2 切り離したサブモジュール: name-blockout
 
@@ -468,12 +467,13 @@ name-blockout（ネームの指示から Blender で背景を作る道具）は*
 
 | 日付 | 古い決定 | 置き換えた決定（日付） | いまの要求 |
 |---|---|---|---|
-| 2026-10-21 | 分割は仕上がり枠に合わせる | 原稿の基本枠に合わせる（2026-10-22 作者） | SP2 |
+| 2026-10-21 | 分割は仕上がり枠に合わせる | 原稿の基本枠に合わせる（2026-10-22 作者） | NS5.4 |
 | 2026-10-22 | 画面は PySide6 | 配布前提なので Rust + Tauri 2（2026-10-22 作者） | G5 |
 | 2026-10-23 | ネーム確定後は CSP に任せる（CSP からの戻しは見送り） | CSP で描いたものを読み戻す（2026-11-25 作者）。ネームが正本のまま 1 件ずつ選ぶ | NS8 |
 | 2026-10-26 | name-studio のライセンスは MIT | GPL-3.0-or-later（2026-10-28 作者「配布物もオープンであってほしい」）。v0.2.94 までの公開版は MIT のまま | C4.3 |
 | 2026-12-03 | 目的は「背景の作画まで」に広がり、name-blockout も上位要求「指示から採用できる背景」として全体の木に入る（Claude の読み） | name-blockout はサブモジュール。name-studio と切り離す（2026-12-03 23:34 JST 作者） | [6.2](#62-切り離したサブモジュール-name-blockout) |
-| 2026-11-10 | コード署名はいまはしない | SignPath Foundation で署名（2026-11-13 作者）→ 申し込みが通らず無署名のまま（2026-11-14）。仕組みは休眠 | NS29 |
+| 2026-11-10 | コード署名はいまはしない | SignPath Foundation で署名（2026-11-13 作者）→ 申し込みが通らず無署名のまま（2026-11-14）→ 署名しない（2026-12-04 15:49 JST 作者「SignPath が通らず、有償手段しかないので。今後、収益化などできれば再検討する」）。仕組みは休眠 | NS29 |
+| 2026-10-21 | csp-name-splitter でネーム用紙を分ける（v2.0.0）。その後は保守・name-studio の CI の比較相手（2026-12-03 推定） | 引退。CI の比較から外し、リポジトリはアーカイブ（2026-12-04 15:49 JST 作者「もう使っていない。C でよし」） | NS5〜NS9・NS11 |
 
 見送ったもの（理由とともに。復活させるなら作者に聞く）:
 
@@ -492,10 +492,9 @@ name-blockout（ネームの指示から Blender で背景を作る道具）は*
 
 作者に確かめていること。答えが出たら、該当する要求を直してここから消します。
 
-| # | 問い | 推定（いまはこれで進める） | 出典・理由 |
-|---|---|---|---|
-| Q3 | csp-name-splitter はこれからも機能を足すか、保守だけ（参照実装と v1 の PNG 分割を保つ）か | 保守だけ。ネーム用紙の取り込みは name-studio が担う | name-studio がミニネームの取り込み（2026-10-27）と CSP 書き出しを持つ。CI の参照実装として使っている |
-| Q4 | コード署名をどうするか（署名しない／Certum 年 49 ユーロ／SignPath に再申請） | 署名しない（仕組みは休眠のまま） | 2026-11-14 SignPath の申し込みが通らず、決定カードの答えが残っていない |
+いまはありません（Q3 csp-name-splitter・Q4 コード署名は 2026-12-04 に答えが出て、7 章と NS29 に入れました）。新しい問いは次の形で足します。
+
+`| # | 問い | 推定（いまはこれで進める） | 出典・理由 |`
 
 ---
 
@@ -524,4 +523,5 @@ python3 tools/check_requirements.py docs/requirements/*.md   # name-studio（CI 
 
 | 版 | 日付 | 変更 |
 |---|---|---|
+| 1.1 | 2026-12-04 | 作者の答えで csp-name-splitter を引退（CI の比較から外し、アーカイブ）、コード署名は「しない・収益化できたら再検討」に。8 章は空に |
 | 1.0 | 2026-12-03 | 初版。メモ 115 件・各リポジトリの docs・2026-10-22 の要求開発 Doc・作者の決定から起こした。同じ日の作者の指示で name-blockout を切り離し（上位要求の背景・背景の進め方 3 件を name-blockout の文書へ移し、番号を詰めた）。上位要求の順を作者の決定でネーム ＞ CSP に。Codex のレビュー（GPT-6.2 Astra、3/5・指摘 20 件）を受けて、上書きの例外・条件で両立させる手順・リポジトリの間の約束（実行時の依存・仕様・比較）・背景の結果の置き場所と版の決まりを直し、点検に親の書式・要求仕様の所属・0 件の検出を足した |

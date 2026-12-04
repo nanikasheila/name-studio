@@ -4,7 +4,7 @@
 //! csp-format's, whose `docs/spec` is where it is written down; this crate
 //! holds the name tool's own rules on top of it (which layers a page gets,
 //! page frames, spreads, the self-check). It began as a port of the Python
-//! reference (`name_splitter/csp` of csp-name-splitter). Input files are only
+//! `name_splitter/csp` of csp-name-splitter (retired and archived). Input files are only
 //! read: CSP itself is never touched; pages and works are written as new files.
 
 pub mod clip;
