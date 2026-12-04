@@ -17,11 +17,8 @@ CSP のファイル形式の仕様は [csp-format の docs/spec](https://github.
 | `crates/name-cli` | コマンドライン（`inspect` / `cells` / `import` / `split` / `decode-time`） |
 | `app/` | 画面（Tauri 2 + TypeScript）。`app/src-tauri` が Rust 側 |
 | `skills/name-studio` | AI（Claude Code / Codex）用のスキル。`SKILL.md` と、.namestudio を読み書きする `scripts/namestudio.mjs`（`app/src/skill/cli.ts` と画面の計算の層 `assist.ts` などから `npm run build:skill` で作る。生成物だがスキルとして配るのでコミットし、CI が最新か確かめる）。アプリにも同じものを `include_str!` で入れている |
-| `tools/compare_with_python.py` | もとになった Python 版（csp-name-splitter の `name_splitter/csp`）と `inspect`・分割の結果を突き合わせる |
 
-Rust 版は Python 版の移植から始まりました。今の正解は csp-format の仕様と CSP 自身で、Python 版は参照用です。
-CI の突き合わせは、決めたコミットの Python 版（`.github/workflows/ci.yml` の `REFERENCE_REF`）とだけ行います
-（読み方が食い違ったら、どちらが正しいかを csp-format の仕様と CSP で確かめてから、合わせるほうを決めます）。
+Rust 版は Python 版（csp-name-splitter）の移植から始まりました。csp-name-splitter は 2026-12-04 に引退してアーカイブし、突き合わせもやめました。正解は csp-format の仕様と CSP 自身です。
 
 ## ビルドと起動
 
@@ -42,7 +39,7 @@ cargo build --release -p name-cli
 ./target/release/name-studio-cli cells ネーム.clip
 ```
 
-`inspect` の出力は Python 版の `csp-name-splitter inspect` と同じ形の JSON です（突き合わせのため）。
+`inspect` の出力は、引退した Python 版の `csp-name-splitter inspect` と同じ形の JSON です。
 
 ## 画面を操作せずに書き出す
 
@@ -86,8 +83,6 @@ cargo run -p clip-core --features fixtures --example fixture_page -- /tmp/app-ch
 (cd app && npm run build:skill)
 # 相談の欄（Claude Code / Codex / ローカル LLM は Rust 側を差し替えて）
 (cd app && npm run e2e:assist)
-# Python 版との突き合わせ（実ファイルを引数に足せる）
-CSP_NAME_SPLITTER=../csp-name-splitter python tools/compare_with_python.py [作品のファイル...]
 ```
 
 Rust の版は `rust-toolchain.toml` で固定しています（rustup が自動で入れます）。上げるのは Dependabot の PR で、CI が通ってから。

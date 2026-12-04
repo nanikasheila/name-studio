@@ -1,7 +1,7 @@
 //! Command line front end of the name tool's Rust core.
 //!
-//! `inspect` prints the same JSON as the Python `csp-name-splitter inspect`,
-//! so the two implementations can be compared file by file.
+//! `inspect` prints the same JSON as the retired Python
+//! `csp-name-splitter inspect` did.
 
 use std::path::PathBuf;
 use std::process::ExitCode;

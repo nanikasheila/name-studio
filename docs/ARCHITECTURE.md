@@ -130,4 +130,4 @@ main にマージすると CI と同時にインストーラーを作り、CI �
 形式の仕様と、その確かめ方は [csp-format の docs/spec](https://github.com/nanikasheila/csp-format/tree/main/docs/spec) が正本です。
 このリポジトリの `docs/csp-*.md`・`docs/builtin-template.md` は、Name Studio がその形式を**どう使うか**（どのレイヤーをどう作るか）の覚え書きです。形式そのものについて新しく分かったことは、csp-format の仕様に書いてください。
 
-もとになった Python 版（[csp-name-splitter](https://github.com/nanikasheila/csp-name-splitter)）は参照用です。CI は決めたコミットの Python 版と `inspect` の結果を突き合わせますが、正解は csp-format の仕様と CSP 自身です。
+もとになった Python 版（[csp-name-splitter](https://github.com/nanikasheila/csp-name-splitter)）は 2026-12-04 に引退し、アーカイブしました。正解は csp-format の仕様と CSP 自身です。

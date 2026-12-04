@@ -15,11 +15,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The Python reference (csp-name-splitter's name_splitter/csp) that
-  # tools/compare_with_python.py compares with: one commit, so that a change
-  # there cannot fail (or quietly change) this repository's checks. It is a
-  # reference only: the format's truth is csp-format's docs/spec and CSP itself.
-  REFERENCE_REF: 2d85ca9fcda4649190729bc5ade41373e3ae2af6
   CARGO_TERM_COLOR: always
 
 # The checks run side by side, each job as short as it can be. The Rust that
@@ -84,24 +79,6 @@ jobs:
 
       - name: Build CLI
         run: cargo build --release -p name-cli
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: nanikasheila/csp-name-splitter
-          ref: ${{ env.REFERENCE_REF }}
-          path: reference
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-
-      - name: Compare with the Python reference
-        env:
-          CSP_NAME_SPLITTER: reference
-          PYTHONUTF8: "1"
-        run: |
-          pip install -e reference
-          python tools/compare_with_python.py
 
   browser:
     name: The app in a browser (walk-through, skill)
