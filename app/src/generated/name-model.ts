@@ -499,7 +499,37 @@ folder?: string,
  * 素材: the folder of places and things kept for reuse (3D files listed
  * in its 素材.json), shared by the names of a series; none: 背景素材 beside the name.
  */
-assets?: string, };
+assets?: string, 
+/**
+ * 漫画のタッチ the backgrounds are drawn in (name-blockout's work.touch): one hand for the whole work.
+ */
+touch?: BackgroundTouch, };
+
+export type BackgroundTouch = { 
+/**
+ * fine / normal / bold.
+ */
+lines?: string, 
+/**
+ * screen (a few screen tones: 10, 30 and 50 %) / steps (every toneStep %).
+ */
+tones?: string, 
+/**
+ * The tones' steps, %: 5 or 10 (with tones "steps").
+ */
+toneStep?: number, 
+/**
+ * tone / hatch / both.
+ */
+shade?: string, 
+/**
+ * The hatching's slant on the paper (degrees, rising to the right).
+ */
+hatchDeg?: number, 
+/**
+ * The hatching's pitch (mm).
+ */
+hatchMm?: number, };
 
 export type PanelBorder = "solid" | "thick" | "none" | "dashed" | "wavy";
 
