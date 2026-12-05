@@ -55,32 +55,6 @@ describe("しっぽを付ける", () => {
     expect(people.every(([x0, , x1]) => x1 - x0 < 20)).toBe(true);
   });
 
-  it("groups strokes by how near their lines come, and leaves out speed lines and lines aimed at a vanishing point", () => {
-    const project = newProject("t", 1);
-    const page = project.pages[0];
-    const panel = addPanel(project, page, rectShape([60, 60, 240, 160]));
-    // Two people, a speed line slanting past them both whose box covers both (their boxes touch it, their lines do
-    // not), and a perspective line drawn by hand to the vanishing point at (150, 70) that runs between them.
-    const speed: Point[] = [
-      [70, 150],
-      [125, 112],
-    ];
-    const toward: Point[] = [
-      [150, 76],
-      [150, 100],
-    ];
-    for (const stroke of [...figure(200, 155), ...figure(100, 155), speed, toward])
-      addStroke(
-        project,
-        page,
-        stroke.map(([x, y]) => [x, y, 0.5]),
-        0.5,
-      );
-    const people = figures(page, panel, [60, 60, 240, 160], [[150, 70]]);
-    expect(people.length).toBe(2);
-    expect(people.every(([x0, , x1]) => x1 - x0 < 20)).toBe(true);
-  });
-
   it("aims each speaker at a figure, the first to speak at the rightmost", () => {
     const project = newProject("t", 1);
     const page = project.pages[0];

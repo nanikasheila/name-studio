@@ -25,94 +25,61 @@ export function wantsTail(page: Page, line: Line): boolean {
   );
 }
 
-/** The figures drawn in a panel: strokes grouped where they come within TOUCH of each other (their lines, not
- * their boxes: a speed line's box is most of the panel), right to left. With `within` (the panel's box, mm), the
- * background sketched with the people is left out first: a long straight stroke that is not upright (a wall's top,
- * a road's edge, the horizon, a speed line), and a straight one aimed at a vanishing point of the panel's ruler
- * (`vanishing`, mm: the perspective lines drawn by hand), so the people it runs past are not taken together as one
- * figure the size of the panel (第4話 p14: two people, a van and its stairs, joined by speed lines into one). */
-export function figures(page: Page, panel: Panel, within?: BoxMm, vanishing: readonly Point[] = []): BoxMm[] {
+/** The figures drawn in a panel: boxes of strokes grouped where they touch, right to left. With `within` (the
+ * panel's box, mm), a long straight stroke that is not upright (a wall's top, a road's edge, the horizon, a
+ * perspective line: the background sketched with the people) is left out first, so the people it runs past are
+ * not taken together as one figure the size of the panel. */
+export function figures(page: Page, panel: Panel, within?: BoxMm): BoxMm[] {
   const ids = new Set(panelContents(page, panel).strokes);
-  const strokes = page.strokes.filter((stroke) => ids.has(stroke.id) && !(within && backgroundLine(stroke.points, within, vanishing)));
+  const strokes = page.strokes.filter((stroke) => ids.has(stroke.id) && !(within && backgroundLine(stroke.points, within)));
+  const boxes = strokes.map((stroke) => bounds(stroke.points.map(([x, y]) => [x, y])));
   // Dialogue boxes are not figures; strokes under a balloon (its text drawn by hand) are left out.
   const balloons = page.lines.filter((line) => line.panel === panel.id).map(balloonExtent);
-  const lines = strokes
-    .map((stroke) => {
-      const points = stroke.points.map(([x, y]) => [x, y] as Point);
-      return { points, box: bounds(points) };
-    })
-    .filter(({ box }) => !balloons.some((b) => contains(b, box)));
-  // Join strokes that come close (union-find over pairs whose boxes are near, then their points).
-  const parent = lines.map((_, i) => i);
-  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
-  for (let i = 0; i < lines.length; i++)
-    for (let j = i + 1; j < lines.length; j++)
-      if (root(i) !== root(j) && touches(lines[i].box, lines[j].box) && near(lines[i].points, lines[j].points)) parent[root(i)] = root(j);
-  const groups = new Map<number, BoxMm>();
-  lines.forEach(({ box }, i) => {
-    const r = root(i);
-    const was = groups.get(r);
-    groups.set(r, was ? union(was, box) : box);
-  });
-  // Specks (a stray dot, a short dash) are not figures.
-  return [...groups.values()].filter(([x0, y0, x1, y1]) => Math.max(x1 - x0, y1 - y0) >= 6).sort((a, b) => b[2] + b[0] - (a[2] + a[0]));
+  const free = boxes.filter((box) => !balloons.some((b) => contains(b, box)));
+  const groups: BoxMm[] = [];
+  for (const box of free) {
+    let merged = box;
+    for (let i = groups.length - 1; i >= 0; i--) {
+      if (touches(groups[i], merged)) {
+        merged = union(groups[i], merged);
+        groups.splice(i, 1);
+      }
+    }
+    groups.push(merged);
+  }
+  // Merging can make new neighbours touch; once more until nothing changes.
+  for (let changed = true; changed; ) {
+    changed = false;
+    outer: for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        if (touches(groups[i], groups[j])) {
+          groups[i] = union(groups[i], groups[j]);
+          groups.splice(j, 1);
+          changed = true;
+          break outer;
+        }
+      }
+    }
+  }
+  // Specks (a stray dot, a speed line) are not figures.
+  return groups.filter(([x0, y0, x1, y1]) => Math.max(x1 - x0, y1 - y0) >= 6).sort((a, b) => b[2] + b[0] - (a[2] + a[0]));
 }
 
 /** A stroke at least this share of the panel's shorter side long, … */
-const LONG_SHARE = 0.25;
+const LONG_SHARE = 0.4;
 /** …straight (no point farther than this share of its length from the line between its ends) … */
 const STRAIGHT_SHARE = 0.08;
 /** …and leaning more than this (degrees) from upright is a line of the background, not a figure's. */
 const UPRIGHT_DEG = 20;
-/** A straight stroke this share of the shorter side long or more whose line passes this near a vanishing point
- * (share of the shorter side) is a perspective line, whichever way it leans. */
-const AIMED_LONG_SHARE = 0.1;
-const AIMED_NEAR_SHARE = 0.04;
 
-function backgroundLine(points: readonly (readonly number[])[], [px0, py0, px1, py1]: BoxMm, vanishing: readonly Point[]): boolean {
+function backgroundLine(points: readonly (readonly number[])[], [px0, py0, px1, py1]: BoxMm): boolean {
   if (points.length < 2) return false;
   const [ax, ay] = points[0];
   const [bx, by] = points[points.length - 1];
   const length = Math.hypot(bx - ax, by - ay);
-  const short = Math.min(px1 - px0, py1 - py0);
-  if (length < AIMED_LONG_SHARE * short) return false;
-  const straight = points.every(([x, y]) => Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / length <= STRAIGHT_SHARE * length);
-  if (!straight) return false;
-  const aimed = vanishing.some(([vx, vy]) => Math.abs((bx - ax) * (ay - vy) - (ax - vx) * (by - ay)) / length <= AIMED_NEAR_SHARE * short);
-  if (aimed) return true;
-  if (length < LONG_SHARE * short) return false;
-  return (Math.atan2(Math.abs(bx - ax), Math.abs(by - ay)) * 180) / Math.PI > UPRIGHT_DEG;
-}
-
-/** Two strokes come within TOUCH of each other somewhere (the distance between their segments). */
-function near(a: readonly Point[], b: readonly Point[]): boolean {
-  if (a.length === 1 || b.length === 1) {
-    const one = a.length === 1 ? a : b;
-    const other = a.length === 1 ? b : a;
-    return other.length === 1
-      ? Math.hypot(one[0][0] - other[0][0], one[0][1] - other[0][1]) <= TOUCH
-      : other.slice(1).some((q, k) => toSegment(one[0], other[k], q) <= TOUCH);
-  }
-  for (let i = 1; i < a.length; i++) for (let j = 1; j < b.length; j++) if (segments(a[i - 1], a[i], b[j - 1], b[j]) <= TOUCH) return true;
-  return false;
-}
-
-function toSegment([px, py]: Point, [ax, ay]: Point, [bx, by]: Point): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len = dx * dx + dy * dy;
-  const t = len > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len)) : 0;
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
-
-function segments(a: Point, b: Point, c: Point, d: Point): number {
-  const cross = (p: Point, q: Point, r: Point) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  const d1 = cross(c, d, a);
-  const d2 = cross(c, d, b);
-  const d3 = cross(a, b, c);
-  const d4 = cross(a, b, d);
-  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
-  return Math.min(toSegment(a, c, d), toSegment(b, c, d), toSegment(c, a, b), toSegment(d, a, b));
+  if (length < LONG_SHARE * Math.min(px1 - px0, py1 - py0)) return false;
+  if ((Math.atan2(Math.abs(bx - ax), Math.abs(by - ay)) * 180) / Math.PI <= UPRIGHT_DEG) return false;
+  return points.every(([x, y]) => Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / length <= STRAIGHT_SHARE * length);
 }
 
 function touches(a: BoxMm, b: BoxMm): boolean {

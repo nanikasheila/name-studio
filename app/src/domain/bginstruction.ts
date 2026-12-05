@@ -108,7 +108,7 @@ export function instructionShot(
     .filter((line) => line.panel === panel.id && line.text.trim())
     .map((line) => ({ boxMm: balloonExtent(line).map(r3) }));
   if (balloons.length) shot.balloons = balloons;
-  const rough = figures(page, panel, box, ruler.vanishing).map((box) => box.map(r3));
+  const rough = figures(page, panel, box).map((box) => box.map(r3));
   if (rough.length) shot.rough = { groupsMm: rough };
   if (bg.place?.trim()) shot.place = { asset: bg.place.trim() };
   const objects = (bg.objects ?? []).map((object) => ({
