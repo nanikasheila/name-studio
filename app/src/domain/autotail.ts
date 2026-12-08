@@ -25,10 +25,14 @@ export function wantsTail(page: Page, line: Line): boolean {
   );
 }
 
-/** The figures drawn in a panel: boxes of strokes grouped where they touch, right to left. */
-export function figures(page: Page, panel: Panel): BoxMm[] {
+/** The figures drawn in a panel: boxes of strokes grouped where they touch, right to left. With `within` (the
+ * panel's box, mm), a long straight stroke that is not upright (a wall's top, a road's edge, the horizon, a
+ * perspective line: the background sketched with the people) is left out first, so the people it runs past are
+ * not taken together as one figure the size of the panel. */
+export function figures(page: Page, panel: Panel, within?: BoxMm): BoxMm[] {
   const ids = new Set(panelContents(page, panel).strokes);
-  const boxes = page.strokes.filter((stroke) => ids.has(stroke.id)).map((stroke) => bounds(stroke.points.map(([x, y]) => [x, y])));
+  const strokes = page.strokes.filter((stroke) => ids.has(stroke.id) && !(within && backgroundLine(stroke.points, within)));
+  const boxes = strokes.map((stroke) => bounds(stroke.points.map(([x, y]) => [x, y])));
   // Dialogue boxes are not figures; strokes under a balloon (its text drawn by hand) are left out.
   const balloons = page.lines.filter((line) => line.panel === panel.id).map(balloonExtent);
   const free = boxes.filter((box) => !balloons.some((b) => contains(b, box)));
@@ -59,6 +63,23 @@ export function figures(page: Page, panel: Panel): BoxMm[] {
   }
   // Specks (a stray dot, a speed line) are not figures.
   return groups.filter(([x0, y0, x1, y1]) => Math.max(x1 - x0, y1 - y0) >= 6).sort((a, b) => b[2] + b[0] - (a[2] + a[0]));
+}
+
+/** A stroke at least this share of the panel's shorter side long, … */
+const LONG_SHARE = 0.4;
+/** …straight (no point farther than this share of its length from the line between its ends) … */
+const STRAIGHT_SHARE = 0.08;
+/** …and leaning more than this (degrees) from upright is a line of the background, not a figure's. */
+const UPRIGHT_DEG = 20;
+
+function backgroundLine(points: readonly (readonly number[])[], [px0, py0, px1, py1]: BoxMm): boolean {
+  if (points.length < 2) return false;
+  const [ax, ay] = points[0];
+  const [bx, by] = points[points.length - 1];
+  const length = Math.hypot(bx - ax, by - ay);
+  if (length < LONG_SHARE * Math.min(px1 - px0, py1 - py0)) return false;
+  if ((Math.atan2(Math.abs(bx - ax), Math.abs(by - ay)) * 180) / Math.PI <= UPRIGHT_DEG) return false;
+  return points.every(([x, y]) => Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / length <= STRAIGHT_SHARE * length);
 }
 
 function touches(a: BoxMm, b: BoxMm): boolean {

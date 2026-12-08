@@ -80,6 +80,7 @@ interface Pairs {
   BackgroundMaterial: [Rust.BackgroundMaterial, App.BackgroundMaterial];
   BackgroundAnswer: [Rust.BackgroundAnswer, App.BackgroundAnswer];
   BackgroundSettings: [Rust.BackgroundSettings, App.BackgroundSettings];
+  BackgroundTouch: [Rust.BackgroundTouch, App.BackgroundTouch];
   PanelBorder: [Rust.PanelBorder, App.PanelBorder];
   PanelFill: [Rust.PanelFill, App.PanelFill];
   PanelEffect: [Rust.PanelEffect, App.PanelEffect];
@@ -152,6 +153,7 @@ const agreed: { [K in keyof Pairs]: Agrees<Pairs[K][0], Pairs[K][1]> } = {
   BackgroundMaterial: true,
   BackgroundAnswer: true,
   BackgroundSettings: true,
+  BackgroundTouch: true,
   PanelBorder: true,
   PanelFill: true,
   PanelEffect: true,

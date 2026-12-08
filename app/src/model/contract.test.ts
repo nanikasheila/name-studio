@@ -351,7 +351,12 @@ export const FULL_PROJECT: Full<Project> = {
     { id: "rough", name: "ラフ線", hidden: false, opacity: 1, locked: false, marks: false, color: "#e53935" },
     { id: "rough2", name: "人物", hidden: true, opacity: 0.5, locked: true, marks: true, color: "#1e6fd9" },
   ],
-  backgrounds: { brief: "ライト建築風の家と黒い EV バン", folder: "第1話_背景", assets: "../背景素材" },
+  backgrounds: {
+    brief: "ライト建築風の家と黒い EV バン",
+    folder: "第1話_背景",
+    assets: "../背景素材",
+    touch: { lines: "bold", tones: "steps", toneStep: 10, shade: "hatch", hatchDeg: 30, hatchMm: 0.8 },
+  },
   series: "../作品.nameseries",
   nextId: 42,
 };

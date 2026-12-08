@@ -647,10 +647,13 @@ var TOUCH = 4;
 function wantsTail(page, line) {
 	return line.kind === "speech" && resolvedShape(line) !== "none" && !line.tails?.length && !line.linkTo && !page.lines.some((other) => other.linkTo === line.id);
 }
-/** The figures drawn in a panel: boxes of strokes grouped where they touch, right to left. */
-function figures(page, panel) {
+/** The figures drawn in a panel: boxes of strokes grouped where they touch, right to left. With `within` (the
+* panel's box, mm), a long straight stroke that is not upright (a wall's top, a road's edge, the horizon, a
+* perspective line: the background sketched with the people) is left out first, so the people it runs past are
+* not taken together as one figure the size of the panel. */
+function figures(page, panel, within) {
 	const ids = new Set(panelContents(page, panel).strokes);
-	const boxes = page.strokes.filter((stroke) => ids.has(stroke.id)).map((stroke) => bounds(stroke.points.map(([x, y]) => [x, y])));
+	const boxes = page.strokes.filter((stroke) => ids.has(stroke.id) && !(within && backgroundLine(stroke.points, within))).map((stroke) => bounds(stroke.points.map(([x, y]) => [x, y])));
 	const balloons = page.lines.filter((line) => line.panel === panel.id).map(balloonExtent);
 	const free = boxes.filter((box) => !balloons.some((b) => contains(b, box)));
 	const groups = [];
@@ -672,6 +675,21 @@ function figures(page, panel) {
 		}
 	}
 	return groups.filter(([x0, y0, x1, y1]) => Math.max(x1 - x0, y1 - y0) >= 6).sort((a, b) => b[2] + b[0] - (a[2] + a[0]));
+}
+/** A stroke at least this share of the panel's shorter side long, … */
+var LONG_SHARE = .4;
+/** …straight (no point farther than this share of its length from the line between its ends) … */
+var STRAIGHT_SHARE = .08;
+/** …and leaning more than this (degrees) from upright is a line of the background, not a figure's. */
+var UPRIGHT_DEG = 20;
+function backgroundLine(points, [px0, py0, px1, py1]) {
+	if (points.length < 2) return false;
+	const [ax, ay] = points[0];
+	const [bx, by] = points[points.length - 1];
+	const length = Math.hypot(bx - ax, by - ay);
+	if (length < LONG_SHARE * Math.min(px1 - px0, py1 - py0)) return false;
+	if (Math.atan2(Math.abs(bx - ax), Math.abs(by - ay)) * 180 / Math.PI <= UPRIGHT_DEG) return false;
+	return points.every(([x, y]) => Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / length <= STRAIGHT_SHARE * length);
 }
 function touches(a, b) {
 	return a[0] - TOUCH <= b[2] && b[0] - TOUCH <= a[2] && a[1] - TOUCH <= b[3] && b[1] - TOUCH <= a[3];
@@ -1804,6 +1822,11 @@ function putScene(project, first, last, title, summary = "") {
 }
 function sortScenes(project) {
 	project.scenes.sort((a, b) => pageIndex(project, a.firstPage) - pageIndex(project, b.firstPage));
+}
+/** The scene a page belongs to (the first one that covers it). */
+function sceneOf(project, pageId) {
+	const index = pageIndex(project, pageId);
+	return project.scenes.find((scene) => pageIndex(project, scene.firstPage) <= index && index <= pageIndex(project, scene.lastPage));
 }
 // src/domain/linelook.ts
 /** The built-in kinds whose lines look the same whoever says them (a type says so itself with `ownLook`). */
@@ -3985,7 +4008,8 @@ function instructionShot(project, panelId, dpi, takes) {
 		...bg.camera ? { camera: bg.camera } : {},
 		...one(panel.note) ? { memo: one(panel.note) } : {},
 		...dialogue.length ? { dialogue } : {},
-		...one(page.memo) ? { pageMemo: one(page.memo) } : {}
+		...one(page.memo) ? { pageMemo: one(page.memo) } : {},
+		...sceneIntent(project, page.id)
 	};
 	if (Object.keys(intent).length) shot.intent = intent;
 	const ruler = rulerOf(panel);
@@ -4010,6 +4034,10 @@ function instructionShot(project, panelId, dpi, takes) {
 			turnsDeg: fit.turnsDeg
 		} };
 	}
+	const balloons = page.lines.filter((line) => line.panel === panel.id && line.text.trim()).map((line) => ({ boxMm: balloonExtent(line).map(r3) }));
+	if (balloons.length) shot.balloons = balloons;
+	const rough = figures(page, panel, box).map((box) => box.map(r3));
+	if (rough.length) shot.rough = { groupsMm: rough };
 	if (bg.place?.trim()) shot.place = { asset: bg.place.trim() };
 	const objects = (bg.objects ?? []).map((object) => ({
 		id: object.id,
@@ -4030,6 +4058,16 @@ function instructionShot(project, panelId, dpi, takes) {
 	applyAnswers(shot, bg.answers);
 	shot.output = { take: String(nextTake(takes, panel.id)) };
 	return shot;
+}
+/** The scene the page is in (its title, when in the story, what happens), for the words of the request. */
+function sceneIntent(project, pageId) {
+	const scene = sceneOf(project, pageId);
+	if (!scene) return {};
+	const out = {};
+	if (one(scene.title)) out.title = one(scene.title);
+	if (one(scene.storyTime)) out.storyTime = one(scene.storyTime);
+	if (one(scene.summary)) out.summary = one(scene.summary);
+	return Object.keys(out).length ? { scene: out } : {};
 }
 /** 物の範囲 as name-studio keeps it: a box (its outline's bounds), four corners clockwise. */
 function boxShape(shape) {
@@ -4064,7 +4102,8 @@ function requestInstruction(project, request, takes, app) {
 			title: project.title,
 			paperMm: [...project.pageFormat.canvasMm],
 			binding: project.binding,
-			...project.backgrounds?.brief?.trim() ? { worldBrief: project.backgrounds.brief.trim() } : {}
+			...project.backgrounds?.brief?.trim() ? { worldBrief: project.backgrounds.brief.trim() } : {},
+			...touchOf(project)
 		},
 		folders: {
 			background: request.folder,
@@ -4072,6 +4111,11 @@ function requestInstruction(project, request, takes, app) {
 		},
 		shots
 	};
+}
+/** 漫画のタッチ of the work (name-blockout's work.touch), what is set of it. */
+function touchOf(project) {
+	const touch = Object.fromEntries(Object.entries(project.backgrounds?.touch ?? {}).filter(([, value]) => value !== void 0 && value !== ""));
+	return Object.keys(touch).length ? { touch } : {};
 }
 // src/domain/namecheck.ts
 var ISSUE_LABELS = {

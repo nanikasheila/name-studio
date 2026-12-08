@@ -36,9 +36,29 @@ export interface Question {
   why?: string;
 }
 
+type Option = Question["options"][number];
+
+/**
+ * A question that panels of one scene in one place share (where the camera is, how high, what lies round): one
+ * answer can go to all of them. Its options are those every one of them offers.
+ */
+export interface Bundle {
+  code: string;
+  path: string;
+  scene: string;
+  place: string;
+  shots: string[];
+  labels: string[];
+  text: string;
+  options: Option[];
+  recommended: number;
+}
+
 export interface Review {
   findings: Finding[];
   questions: Question[];
+  /** (None from a name-blockout that does not bundle yet.) */
+  bundles: Bundle[];
 }
 
 const LEVELS: readonly FindingLevel[] = ["error", "warn", "info"];
@@ -46,7 +66,14 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 /** name-blockout's `check --json` read (what does not fit is left out). */
 export function readReview(source: string): Review {
-  const data = JSON.parse(source) as { findings?: unknown; questions?: unknown };
+  const data = JSON.parse(source) as { findings?: unknown; questions?: unknown; bundles?: unknown };
+  const optionsOf = (value: unknown): Option[] =>
+    (Array.isArray(value) ? value : []).flatMap((option) => {
+      const o = (option ?? {}) as Record<string, unknown>;
+      const set = o.set && typeof o.set === "object" && !Array.isArray(o.set) ? (o.set as Record<string, unknown>) : null;
+      return text(o.label) ? [{ label: text(o.label), set }] : [];
+    });
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : []);
   const findings = (Array.isArray(data.findings) ? data.findings : []).flatMap((item): Finding[] => {
     const f = (item ?? {}) as Record<string, unknown>;
     const level = LEVELS.find((one) => one === f.level);
@@ -55,11 +82,7 @@ export function readReview(source: string): Review {
   });
   const questions = (Array.isArray(data.questions) ? data.questions : []).flatMap((item): Question[] => {
     const q = (item ?? {}) as Record<string, unknown>;
-    const options = (Array.isArray(q.options) ? q.options : []).flatMap((option) => {
-      const o = (option ?? {}) as Record<string, unknown>;
-      const set = o.set && typeof o.set === "object" && !Array.isArray(o.set) ? (o.set as Record<string, unknown>) : null;
-      return text(o.label) ? [{ label: text(o.label), set }] : [];
-    });
+    const options = optionsOf(q.options);
     if (!text(q.shot) || !text(q.text) || !options.length) return [];
     const recommended = typeof q.recommended === "number" && q.recommended >= 0 && q.recommended < options.length ? q.recommended : 0;
     return [
@@ -75,7 +98,41 @@ export function readReview(source: string): Review {
       },
     ];
   });
-  return { findings, questions };
+  const bundles = (Array.isArray(data.bundles) ? data.bundles : []).flatMap((item): Bundle[] => {
+    const b = (item ?? {}) as Record<string, unknown>;
+    const shots = strings(b.shots);
+    const options = optionsOf(b.options);
+    if (shots.length < 2 || !text(b.path) || options.length < 2) return [];
+    const labels = strings(b.labels);
+    const recommended = typeof b.recommended === "number" && b.recommended >= 0 && b.recommended < options.length ? b.recommended : 0;
+    return [
+      {
+        code: text(b.code),
+        path: text(b.path),
+        scene: text(b.scene),
+        place: text(b.place),
+        shots,
+        labels: shots.map((shot, i) => labels[i] || shot),
+        text: text(b.text),
+        options,
+        recommended,
+      },
+    ];
+  });
+  return { findings, questions, bundles };
+}
+
+/** The bundle a question is one panel's part of (none: the panel's own question). */
+export function bundleOf(review: Review, question: Pick<Question, "shot" | "path" | "code">): Bundle | undefined {
+  return review.bundles.find((b) => b.path === question.path && b.code === question.code && b.shots.includes(question.shot));
+}
+
+const sameChoice = (a: Option, b: Option) => a.label === b.label && JSON.stringify(a.set) === JSON.stringify(b.set);
+
+/** The panels a choice of a question goes to with it: the bundle's others, where all of them offer that choice. */
+export function othersFor(bundle: Bundle | undefined, question: Pick<Question, "shot">, option: Option): string[] {
+  if (!bundle?.options.some((one) => sameChoice(one, option))) return [];
+  return bundle.shots.filter((shot) => shot !== question.shot);
 }
 
 const CAMERAS: readonly BackgroundCamera[] = ["eye", "low", "high"];

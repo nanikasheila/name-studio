@@ -1647,6 +1647,7 @@ dialog.perf-dialog { width: min(720px, 92vw); }
 .drawing-question { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); }
 .drawing-question-panel { flex: none; }
 .drawing-question-options button { white-space: normal; text-align: left; }
+.drawing-question-together { display: flex; align-items: center; gap: 4px; }
 .drawing-findings { font-size: calc(12 * var(--px)); }
 .drawing-findings ul { margin: 2px 0 0; padding-left: 1.2em; list-style: none; }
 .drawing-findings li[data-level="error"] { color: var(--warn-text); }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Panel } from "../model/model";
 import { lookOf } from "./bglook";
-import { answer, applyAnswers, readReview, setPath } from "./bgreview";
+import { answer, applyAnswers, bundleOf, othersFor, readReview, setPath } from "./bgreview";
 
 const square: [number, number][] = [
   [0, 0],
@@ -45,6 +45,44 @@ describe("要求の点検", () => {
     expect(review.findings.map((f) => f.code)).toEqual(["camera.height"]);
     expect(review.questions).toHaveLength(1);
     expect(review.questions[0].options[1].set).toBeNull();
+  });
+
+  it("reads the questions a scene's panels share, and who else a choice goes to", () => {
+    const options = [
+      { label: "1.5m（立った人の目）", set: { "camera.heightM": 1.5 } },
+      { label: "おまかせ", set: null },
+    ];
+    const source = JSON.stringify({
+      findings: [],
+      questions: [],
+      bundles: [
+        {
+          code: "camera.height",
+          path: "camera.heightM",
+          scene: "家の前",
+          place: "家",
+          shots: ["a", "b", "c"],
+          labels: ["コマ1", "コマ2"],
+          text: "カメラ（目）の高さは？",
+          options,
+          recommended: 0,
+        },
+        { code: "camera.height", path: "camera.heightM", shots: ["only"], options },
+        { code: "place.position", path: "camera.spot", shots: ["a", "b"], options: [options[0]] },
+      ],
+    });
+    const review = readReview(source);
+    expect(review.bundles).toHaveLength(1);
+    expect(review.bundles[0].labels).toEqual(["コマ1", "コマ2", "c"]);
+    const question = { shot: "b", path: "camera.heightM", code: "camera.height" };
+    const bundle = bundleOf(review, question);
+    expect(bundle?.scene).toBe("家の前");
+    expect(othersFor(bundle, question, options[0])).toEqual(["a", "c"]);
+    expect(othersFor(bundle, question, options[1])).toEqual(["a", "c"]);
+    // A choice only this panel offers stays its own; a panel outside the bundle has none.
+    expect(othersFor(bundle, question, { label: "2.0m（この人物の頭の上）", set: { "camera.heightM": 2 } })).toEqual([]);
+    expect(bundleOf(review, { ...question, shot: "z" })).toBeUndefined();
+    expect(readReview(CHECK).bundles).toEqual([]);
   });
 
   it("takes an answer into the name's field when it has one, else by its path; おまかせ is kept as answered", () => {
