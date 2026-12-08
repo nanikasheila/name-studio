@@ -5,7 +5,7 @@
 // runs again, so the next question comes; what is still guessed stays listed.
 // Where name-blockout is (a folder of its source, or installed for Python)
 // is set here too, and the request tells the AI how to run it.
-import { findingsByShot, readReview, answer, type Finding, type Question, type Review } from "../domain/bgreview";
+import { findingsByShot, readReview, answer, bundleOf, othersFor, type Finding, type Question, type Review } from "../domain/bgreview";
 import { findPanel, type BackgroundTake } from "../domain/background";
 import { BACKGROUND_DPI } from "../domain/background";
 import type { BackgroundAsset } from "../domain/bgassets";
@@ -46,6 +46,8 @@ export class DrawReview {
   /** The panels the last check was of. */
   private checked: string[] = [];
   private busy = false;
+  /** The questions (shot:path) whose answer goes to their own panel only, though others of the scene ask the same. */
+  private alone = new Set<string>();
   private error = "";
   private built: HTMLElement | null = null;
   private setupBuilt: HTMLElement | null = null;
@@ -168,11 +170,17 @@ export class DrawReview {
   }
 
   /** A choice made: into the name, then checked again for the next question. */
-  private choose(question: Question, set: Record<string, unknown> | null): void {
+  private choose(question: Question, option: Question["options"][number]): void {
+    // …and into the scene's other panels that ask the same, unless the author keeps it to this one.
+    const bundle = this.review ? bundleOf(this.review, question) : undefined;
+    const others = this.alone.has(`${question.shot}:${question.path}`) ? [] : othersFor(bundle, question, option);
     this.host.edit((project) => {
-      const found = findPanel(project, question.shot);
-      if (found) answer(found.panel, question, set);
+      for (const shot of [question.shot, ...others]) {
+        const found = findPanel(project, shot);
+        if (found) answer(found.panel, question, option.set);
+      }
     });
+    if (others.length) this.host.status(`同じ答えを ${others.length + 1} コマに入れました`);
     void this.run(this.checked);
   }
 
@@ -220,7 +228,7 @@ export class DrawReview {
     head.addEventListener("click", () => this.host.reveal(question.shot));
     const options = question.options.map((option, i) => {
       const button = plainButton(i === question.recommended ? `${option.label}（おすすめ）` : option.label, () =>
-        this.choose(question, option.set),
+        this.choose(question, option),
       );
       if (i === question.recommended) button.classList.add("primary");
       button.disabled = this.busy;
@@ -232,7 +240,32 @@ export class DrawReview {
       element("div", { class: "assist-row" }, head, element("strong", {}, question.text)),
       ...(question.why ? [element("p", { class: "hint" }, question.why)] : []),
       element("div", { class: "assist-row drawing-question-options" }, ...options),
+      ...this.togetherView(question),
     );
+  }
+
+  /** Under a question the scene's other panels ask too: the answer goes to all of them (a tick the author can clear). */
+  private togetherView(question: Question): HTMLElement[] {
+    const bundle = this.review ? bundleOf(this.review, question) : undefined;
+    if (!bundle) return [];
+    const key = `${question.shot}:${question.path}`;
+    const others = bundle.shots.flatMap((shot, i) => (shot === question.shot ? [] : [bundle.labels[i]]));
+    const tick = element("input", { type: "checkbox", "data-part": "together" }) as HTMLInputElement;
+    tick.checked = !this.alone.has(key);
+    tick.disabled = this.busy;
+    tick.addEventListener("change", () => {
+      if (tick.checked) this.alone.delete(key);
+      else this.alone.add(key);
+    });
+    const where = bundle.scene ? `シーン「${bundle.scene}」` : bundle.place ? `場所「${bundle.place}」` : "同じ問い";
+    return [
+      element(
+        "label",
+        { class: "hint drawing-question-together", title: others.join("、") },
+        tick,
+        ` ${where}のほかの ${others.length} コマにも同じ答えを入れる`,
+      ),
+    ];
   }
 
   /** What is still open, a panel each: errors and warnings shown, what was guessed folded. */
