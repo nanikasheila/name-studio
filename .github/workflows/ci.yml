@@ -34,6 +34,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
+      # The Windows runner image turns LF into CRLF at checkout, and the
+      # format check (biome) then fails on every file.
+      - name: Keep line endings as committed
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install WebView build dependencies
@@ -172,6 +178,12 @@ jobs:
         # side by side with this run), so it is not built twice.
         os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest"]') }}
     steps:
+      # The Windows runner image turns LF into CRLF at checkout, and the
+      # format check (biome) then fails on every file.
+      - name: Keep line endings as committed
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install WebView dependencies
